@@ -71,6 +71,73 @@ describe('App', () => {
   });
 
   describe('AppLayout', () => {
+    describe('Navbar focus restoration', () => {
+      it('returns focus to Add Sections when the popup is closed', async () => {
+        await renderApp();
+        const user = userEvent.setup();
+        await user.click(page.getByRole('button', { name: 'Navigation' }));
+
+        const trigger = page.getByRole('button', { name: 'Add Sections' });
+        await user.click(trigger);
+        const popup = page.getByRole('dialog', { name: 'Add Sections' });
+        const dialog = popup.element();
+        await user.click(popup.getByRole('button', { name: 'Close Popup' }));
+
+        await expect.element(dialog).not.toHaveAttribute('open');
+        await expect.element(trigger).toHaveFocus();
+      });
+
+      it('focuses the last appended tab when Add All Sections removes the trigger', async () => {
+        await renderApp();
+        const user = userEvent.setup();
+        await user.click(page.getByRole('button', { name: 'Navigation' }));
+
+        const trigger = page.getByRole('button', { name: 'Add Sections' });
+        await user.click(trigger);
+        const popup = page.getByRole('dialog', { name: 'Add Sections' });
+        const dialog = popup.element();
+        await user.click(
+          popup.getByRole('button', { name: 'Add Certifications' }),
+        );
+        await user.click(
+          popup.getByRole('button', { name: 'Add All Sections' }),
+        );
+
+        await expect.element(dialog).not.toHaveAttribute('open');
+        await expect.element(trigger).not.toBeInTheDocument();
+        await expect
+          .element(page.getByRole('tab', { name: 'Education' }))
+          .toHaveFocus();
+      });
+
+      it('focuses the matching tab when Escape removes a focused delete button', async () => {
+        const { fillAllBtn, navbar, toggleEditorModeBtn, user } =
+          await renderAppWithNavbarAndControlsExpanded();
+        await user.click(fillAllBtn);
+        await user.click(navbar.getByRole('tab', { name: 'Personal Details' }));
+        await user.click(toggleEditorModeBtn);
+        const deleteEducation = navbar.getByRole('button', {
+          name: 'Delete Education',
+        });
+        const deleteButton = deleteEducation.element();
+        if (!(deleteButton instanceof HTMLButtonElement)) {
+          throw new Error('Expected Delete Education to be a button.');
+        }
+        deleteButton.focus();
+        await expect.element(deleteEducation).toHaveFocus();
+
+        await user.keyboard('{Escape}');
+
+        await expect
+          .element(toggleEditorModeBtn)
+          .toHaveAttribute('aria-pressed', 'false');
+        await expect.element(deleteEducation).not.toBeInTheDocument();
+        await expect
+          .element(navbar.getByRole('tab', { name: 'Education' }))
+          .toHaveFocus();
+      });
+    });
+
     describe('Section tab reordering', () => {
       it('should reorder section tabs when a draggable tab is dragged and dropped onto another draggable tab in editor mode', async () => {
         // ARRANGE

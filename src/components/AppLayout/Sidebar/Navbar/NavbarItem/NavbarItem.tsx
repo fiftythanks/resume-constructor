@@ -82,7 +82,7 @@ export default function NavbarItem({
     'aria-disabled': isEditorMode,
     'aria-describedby': dndAttributes?.['aria-describedby'],
     'aria-roledescription': dndAttributes?.['aria-roledescription'],
-    ref(node: HTMLButtonElement) {
+    ref(node: HTMLButtonElement | null) {
       dndAttributes?.setActivatorNodeRef(node);
       if (ref !== undefined) ref.current = node;
     },
