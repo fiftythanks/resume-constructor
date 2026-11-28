@@ -89,6 +89,25 @@ describe('createBulletPointAnnouncements', () => {
     expect(message).toBeUndefined();
   });
 
+  it('does not announce a move at pickup on a second drag sharing the same state', () => {
+    const dragOrigin = { current: false };
+    const firstDrag = createBulletPointAnnouncements(ITEMS, dragOrigin);
+    const active = createActive(ITEM_1_ID);
+    const secondArea = createOver(ITEM_2_ID);
+    firstDrag.onDragStart({ active });
+    firstDrag.onDragOver({ active, over: secondArea });
+    firstDrag.onDragEnd({ active, over: secondArea });
+
+    const secondDrag = createBulletPointAnnouncements(ITEMS, dragOrigin);
+    secondDrag.onDragStart({ active });
+    const message = secondDrag.onDragOver({
+      active,
+      over: createOver(ITEM_1_ID),
+    });
+
+    expect(message).toBeUndefined();
+  });
+
   it('should announce "Draggable item [index + 1] was moved over droppable area [droppableIndex + 1]." when moved over another droppable area', () => {
     const announcements = createBulletPointAnnouncements(ITEMS);
     announcements.onDragStart({ active: createActive(ITEM_1_ID) });

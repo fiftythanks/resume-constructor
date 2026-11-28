@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { ChangeEvent, FocusEvent, KeyboardEvent } from 'react';
 
 // `dnd-kit` docs: https://docs.dndkit.com/
@@ -98,7 +99,11 @@ export default function BulletPoints({
     }
   }
 
-  const announcements = createBulletPointAnnouncements(data);
+  const wasDraggedAwayFromItsInitialPosition = useRef(false);
+  const announcements = createBulletPointAnnouncements(
+    data,
+    wasDraggedAwayFromItsInitialPosition,
+  );
 
   const bulletPointsClassName = clsx([
     className,
