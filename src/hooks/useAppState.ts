@@ -37,6 +37,29 @@ interface SectionsState {
   openedSectionId: SectionId;
 }
 
+interface AppState extends SectionsState {
+  /** Appends all missing sections to the active sections. */
+  addAllSections: () => void;
+  /** Appends the requested inactive sections without adding duplicates. */
+  addSections: (sectionIds: ReadonlyDeep<SectionId[]>) => void;
+  /** Removes all active sections except Personal. */
+  deleteAll: () => void;
+  /** Removes the requested active sections, leaving Personal in place. */
+  deleteSections: (sectionIds: ReadonlyDeep<SectionId[]>) => void;
+  editorMode: boolean;
+  /** Opens the specified section. */
+  openSection: (sectionId: SectionId) => void;
+  /** Sets the order of the active sections shown in the navbar. */
+  reorderSections: (newActiveSectionIds: ReadonlyDeep<SectionId[]>) => void;
+  /** Clears the live screen reader announcement. */
+  resetScreenReaderAnnouncement: () => void;
+  screenReaderAnnouncement: string;
+  /** Toggles the navbar's editor mode. */
+  toggleEditorMode: () => void;
+  /** Sets the live screen reader announcement. */
+  updateScreenReaderAnnouncement: (announcement: string) => void;
+}
+
 function getSectionTitlesString(
   sectionIds: ReadonlyDeep<SectionId[] | Set<SectionId>>,
 ) {
@@ -50,7 +73,7 @@ function getSectionTitlesString(
  * data and functions, such as what section is currently opened, is the navbar
  * expanded, all sections' IDs, functions to add or delete sections and more.
  */
-export default function useAppState() {
+export default function useAppState(): AppState {
   // TODO: There's no reason to keep the `editorMode` state so high! Put it into `AppLayout`.
   // TODO: rename `editorMode` to `isEditorModeOn` or something similar.
   const [editorMode, setEditorMode] = useState(false);
@@ -141,17 +164,11 @@ export default function useAppState() {
 
   // Screen-reader announcement functions.
 
-  /**
-   * Resets the screen reader annoncement, making it an empty string.
-   */
   const resetScreenReaderAnnouncement = useCallback(
     () => setScreenReaderAnnouncement(''),
     [],
   );
 
-  /**
-   * Updates the screen reader announcement.
-   */
   const updateScreenReaderAnnouncement = useCallback(
     (announcement: string) => setScreenReaderAnnouncement(announcement),
     [],
@@ -162,10 +179,6 @@ export default function useAppState() {
   // FIXME: when you add a bunch of sections, only the last one is announced, for some reason. Fix it. (Should be fixed already. Check.)
   // TODO: make it possible to add just one section by passing its ID as a sting.
   // DILEMMA: Should I rename it to `activateSections`, since it **activates** sections?
-  /**
-   * Activates sections. In other words, adds them to the navbar and makes it
-   * possible to enter the corresponding resume data.
-   */
   const addSections = useCallback((sectionIds: ReadonlyDeep<SectionId[]>) => {
     setSectionsState((currentState: ReadonlyDeep<SectionsState>) => {
       const { activeSectionIds } = currentState;
@@ -193,16 +206,6 @@ export default function useAppState() {
   }, [addSections, sectionsState.activeSectionIds]);
 
   // TODO: make it possible to delete just one section by passing its ID as a single string.
-  /**
-   * Deletes sections from the navbar. If an undeletable section's ID is passed,
-   * nothing is done with it.
-   *
-   * If the opened section is deleted, two outcomes are possible:
-   *
-   * - The deleted section is the last active section and then the section
-   * before it is opened automatically.
-   * - Otherwise, the next section is opened.
-   */
   const deleteSections = useCallback(
     (sectionIds: ReadonlyDeep<SectionId[]>) => {
       setSectionsState((currentState: ReadonlyDeep<SectionsState>) => {
@@ -260,17 +263,10 @@ export default function useAppState() {
     [],
   );
 
-  /**
-   * Deletes all sections except undeletable ones. Opens the Personal section
-   * unless it's already opened.
-   */
   const deleteAll = useCallback(() => {
     deleteSections(possibleSectionIds);
   }, [deleteSections]);
 
-  /**
-   * Opens the specified section.
-   */
   const openSection = useCallback((sectionId: SectionId) => {
     setSectionsState((currentState: ReadonlyDeep<SectionsState>) => ({
       activeSectionIds: [...currentState.activeSectionIds],
@@ -278,9 +274,6 @@ export default function useAppState() {
     }));
   }, []);
 
-  /**
-   * Reorders active sections (which is visible in the navbar).
-   */
   const reorderSections = useCallback(
     (newActiveSectionIds: ReadonlyDeep<SectionId[]>) =>
       setSectionsState((currentState: ReadonlyDeep<SectionsState>) => ({
@@ -292,7 +285,6 @@ export default function useAppState() {
 
   // Navbar functions
 
-  // Toggles the navbar's editor mode.
   const toggleEditorMode = useCallback(() => {
     setEditorMode((currentMode) => {
       const nextMode = !currentMode;
