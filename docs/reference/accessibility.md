@@ -4,7 +4,7 @@ WCAG 2.2 AA is the web target for the editor and preview interaction, not a clai
 
 On touch displays, touch targets must be at least 44 × 44 CSS px, regardless of viewport width. This project requirement is separate from the WCAG 2.2 AA minimum for pointer targets.
 
-Preserve keyboard operability, meaningful labels and informative announcements while maintaining focus containment and restoration. Choose live-region urgency for the interaction rather than making every announcement polite. Existing `tabbable` and drag-and-drop integration provide implementation context, not mandatory snippets. Initial drag feedback must not misleadingly announce an item as newly moved over itself; see `src/components/BulletPoints/bulletPointsDnd.ts`.
+Preserve keyboard operability, meaningful labels and informative announcements while maintaining focus containment and restoration. Choose live-region urgency for the interaction rather than making every announcement polite. Existing `tabbable` and drag-and-drop integration provide implementation context, not mandatory snippets. Bullet drag feedback must not announce a move over the starting position at pickup, but must announce a return there after moving away, even if the list rerenders during the drag. See `src/components/BulletPoints/bulletPointsDnd.ts`.
 
 Export accessibility requires semantic structure and meaningful reading order, including the associations between headings, lists and their content. Selectable text, link annotations, metadata and PDF/A alone do not establish it. Web audits do not verify the exported document.
 
