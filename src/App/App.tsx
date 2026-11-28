@@ -102,11 +102,6 @@ export default function App() {
     skillsFunctions,
   } = useResumeData();
 
-  /**
-   * FIXME: Because they aren't properly imported, the functions' JSDoc comments
-   * aren't shared. Either there's some workaround or I should export all
-   * functions from the hook or somewhere else to see JSDoc.
-   */
   const {
     activeSectionIds,
     addAllSections,
