@@ -180,12 +180,11 @@ export default function App() {
    * the active tab is focused at the moment of invocation.
    */
   const focusSection = useCallback(() => {
-    if (sectionRefs[openedSectionId].current === null) return;
+    const panel = sectionRefs[openedSectionId].current;
+    if (!panel?.isConnected) return;
 
-    // TODO: Verify `sectionRefs[openedSectionId].current.isConnected` and `allTabbable[0].isConnected` before invoking `.focus()`.
-    const allTabbable = tabbable(sectionRefs[openedSectionId].current);
-
-    if (allTabbable.length > 0) allTabbable[0].focus();
+    const [target] = tabbable(panel);
+    if (target?.isConnected) target.focus();
   }, [openedSectionId, sectionRefs]);
 
   return (
