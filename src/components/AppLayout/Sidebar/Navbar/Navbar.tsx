@@ -43,9 +43,9 @@ import personalSrc from '@/assets/icons/sections/personal.svg';
 import projectsSrc from '@/assets/icons/sections/projects.svg';
 import skillsSrc from '@/assets/icons/sections/skills.svg';
 
-import type { SectionId, SectionIds } from '@/types/resumeData';
+import type { SectionId } from '@/types/resumeData';
 import type { DragEndEvent } from '@dnd-kit/core';
-import type { ReadonlyDeep, Replace } from 'type-fest';
+import type { ReadonlyDeep } from 'type-fest';
 
 import './Navbar.scss';
 
@@ -152,17 +152,14 @@ export default function Navbar({
   function closeAddSectionsPopup() {
     setIsAddSectionsPopupShown(false);
 
-    // TODO: Verify `node.isConnected` and handle unmount edge cases instead of asserting non-null `!` when returning focus.
-    if (canAddSections) {
-      addSectionsBtn.current!.focus();
-    } else {
-      type LastSectionId<T = SectionIds> = T extends [...unknown[], infer L]
-        ? L
-        : never;
+    const lastDraggableSectionId = draggableSectionIds.at(-1);
+    const target = canAddSections
+      ? addSectionsBtn.current
+      : lastDraggableSectionId === undefined
+        ? undefined
+        : tabRefs[lastDraggableSectionId].current;
 
-      const lastAddedSectionId = activeSectionIds.at(-1) as LastSectionId;
-      tabRefs[lastAddedSectionId].current!.focus();
-    }
+    if (target?.isConnected) target.focus();
   }
 
   // Drag and drop logic
@@ -268,19 +265,20 @@ export default function Navbar({
     return false;
   }
 
-  type DeleteSectionBtnId = `delete-${Exclude<SectionId, 'personal'>}`;
-
-  function isDeleteSectionBtnId(string: string): string is DeleteSectionBtnId {
-    for (const sectionId of activeSectionIds) {
-      if (`delete-${sectionId}` === string) return true;
-    }
-
-    return false;
+  function getDeleteButtonSectionId(
+    id: string,
+  ): Exclude<SectionId, 'personal'> | undefined {
+    return draggableSectionIds.find(
+      (sectionId) => id === `delete-${sectionId}`,
+    );
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
     const target = e.target as HTMLButtonElement;
     const id = target.id;
+    const deleteButtonSectionId = editorMode
+      ? getDeleteButtonSectionId(id)
+      : undefined;
 
     // TODO: comment all this logic properly.
     // TODO: Replace `document.getElementById(...)!.focus()` calls with React refs and guard focus transitions with `node.isConnected`.
@@ -322,16 +320,14 @@ export default function Navbar({
        * `activeSectionIds.length > 1`. These two conditions are redundant.
        */
       // TODO: delete useless conditions.
-      editorMode &&
       // FIXME: probably wanted to check the length of the array of deletable sections.
       activeSectionIds.length > 1 &&
-      isDeleteSectionBtnId(id)
+      deleteButtonSectionId !== undefined
     ) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
 
-        const sectionId = id.replace('delete-', '') as SectionId;
-        const i = activeSectionIds.indexOf(sectionId);
+        const i = activeSectionIds.indexOf(deleteButtonSectionId);
 
         /**
          * Strange logic. If there's just one deletable section and its
@@ -348,8 +344,7 @@ export default function Navbar({
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
 
-        const sectionId = id.replace('delete-', '') as SectionId;
-        const i = activeSectionIds.indexOf(sectionId);
+        const i = activeSectionIds.indexOf(deleteButtonSectionId);
 
         // FIXME: fix this strange logic.
         if (i > 1) {
@@ -418,15 +413,10 @@ export default function Navbar({
       if (editorMode) {
         toggleEditorMode();
 
-        if (isDeleteSectionBtnId(id)) {
-          const sectionId = id.replace('delete-', '') as Replace<
-            typeof id,
-            'delete-',
-            ''
-          >;
-
-          // TODO: Verify `tabRefs[sectionId].current.isConnected` before calling `.focus()` instead of asserting non-null `!`.
-          tabRefs[sectionId].current!.focus();
+        const sectionId = getDeleteButtonSectionId(id);
+        if (sectionId !== undefined) {
+          const target = tabRefs[sectionId].current;
+          if (target?.isConnected) target.focus();
         }
       }
     }
