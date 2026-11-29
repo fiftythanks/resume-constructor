@@ -82,7 +82,7 @@ describe('Project', () => {
   it.each([
     ['Project Name', 'projectName'],
     ['Tech Stack', 'stack'],
-  ] as const)('sends edits to %s to the correct field', async (name, field) => {
+  ] as const)('should send %s to the correct field', async (name, field) => {
     const editText = vi.fn<ProjectProps['functions']['editText']>();
     const props = getProps();
     render(<Project {...props} functions={{ ...props.functions, editText }} />);
@@ -101,7 +101,7 @@ describe('Project', () => {
     ['Demo (text)', 'demo', 'text'],
     ['Demo (link)', 'demo', 'link'],
   ] as const)(
-    'sends edits to %s to the correct project link',
+    'should send edits to %s to the correct project link',
     async (name, site, field) => {
       const editLink = vi.fn<ProjectProps['functions']['editLink']>();
       const props = getProps();

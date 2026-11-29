@@ -55,7 +55,7 @@ describe('Personal', () => {
     ['Phone', 'phone'],
     ['Address', 'address'],
     ['Summary', 'summary'],
-  ] as const)('sends edits to %s to the correct field', async (name, field) => {
+  ] as const)('should send %s to the correct field', async (name, field) => {
     const updatePersonal =
       vi.fn<PersonalProps['functions']['updatePersonal']>();
     const props = getProps({ functions: { updatePersonal } });

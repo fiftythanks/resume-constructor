@@ -77,7 +77,7 @@ describe('Links', () => {
       ['Telegram (text)', 'telegram', 'text'],
       ['Telegram (link)', 'telegram', 'link'],
     ] as const)(
-      'sends %s to the correct link and field',
+      'should send %s to the correct link and field',
       async (name, site, field) => {
         const updateLinks = vi.fn<LinksProps['functions']['updateLinks']>();
         const props = getProps({ functions: { updateLinks } });
