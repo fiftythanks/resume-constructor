@@ -63,6 +63,43 @@ describe('Links', () => {
     expect(ref.current).toBe(links);
   });
 
+  describe.each([
+    { state: 'empty', value: '' },
+    { state: 'populated', value: 'https://example.org/profile' },
+  ])('$state link fields', ({ value }) => {
+    it.each([
+      ['Website (text)', 'website', 'text'],
+      ['Website (link)', 'website', 'link'],
+      ['GitHub (text)', 'github', 'text'],
+      ['GitHub (link)', 'github', 'link'],
+      ['LinkedIn (text)', 'linkedin', 'text'],
+      ['LinkedIn (link)', 'linkedin', 'link'],
+      ['Telegram (text)', 'telegram', 'text'],
+      ['Telegram (link)', 'telegram', 'link'],
+    ] as const)(
+      'sends %s to the correct link and field',
+      async (name, site, field) => {
+        const updateLinks = vi.fn<LinksProps['functions']['updateLinks']>();
+        const props = getProps({ functions: { updateLinks } });
+        const data = {
+          ...props.data,
+          [site]: { ...props.data[site], [field]: value },
+        };
+        render(<Links {...props} data={data} />);
+
+        await userEvent
+          .setup()
+          .type(screen.getByRole('textbox', { name }), 's');
+
+        expect(updateLinks).toHaveBeenCalledExactlyOnceWith(
+          site,
+          field,
+          `${value}s`,
+        );
+      },
+    );
+  });
+
   describe('Website', () => {
     describe('Text', () => {
       it("should render a text input for Website link's text", () => {
@@ -95,31 +132,6 @@ describe('Links', () => {
         });
 
         expect(input.placeholder).toBe('johndoe.com');
-      });
-
-      it("should call `updateLinks` when Website link's text is changed via the corresponding text input", async () => {
-        render(<div aria-label="Links" id="links" />);
-
-        const updateLinksMock = vi.fn(
-          (
-            _field: 'github' | 'linkedin' | 'telegram' | 'website',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Links
-            {...getProps({ functions: { updateLinks: updateLinksMock } })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'Website (text)' });
-
-        await user.type(input, 's');
-
-        expect(updateLinksMock).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -154,31 +166,6 @@ describe('Links', () => {
         });
 
         expect(input.placeholder).toBe('https://johndoe.com/');
-      });
-
-      it("should call `updateLinks` when Website link's URL is changed via the corresponding text input", async () => {
-        render(<div aria-label="Links" id="links" />);
-
-        const updateLinksMock = vi.fn(
-          (
-            _field: 'github' | 'linkedin' | 'telegram' | 'website',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Links
-            {...getProps({ functions: { updateLinks: updateLinksMock } })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'Website (link)' });
-
-        await user.type(input, 's');
-
-        expect(updateLinksMock).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -216,31 +203,6 @@ describe('Links', () => {
 
         expect(input.placeholder).toBe('github.com/johndoe');
       });
-
-      it("should call `updateLinks` when GitHub link's text is changed via the corresponding text input", async () => {
-        render(<div aria-label="Links" id="links" />);
-
-        const updateLinksMock = vi.fn(
-          (
-            _field: 'github' | 'linkedin' | 'telegram' | 'website',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Links
-            {...getProps({ functions: { updateLinks: updateLinksMock } })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'GitHub (text)' });
-
-        await user.type(input, 's');
-
-        expect(updateLinksMock).toHaveBeenCalledTimes(1);
-      });
     });
 
     describe('URL', () => {
@@ -274,31 +236,6 @@ describe('Links', () => {
         });
 
         expect(input.placeholder).toBe('https://github.com/johndoe/');
-      });
-
-      it("should call `updateLinks` when GitHub link's URL is changed via the corresponding text input", async () => {
-        render(<div aria-label="Links" id="links" />);
-
-        const updateLinksMock = vi.fn(
-          (
-            _field: 'github' | 'linkedin' | 'telegram' | 'website',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Links
-            {...getProps({ functions: { updateLinks: updateLinksMock } })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'GitHub (link)' });
-
-        await user.type(input, 's');
-
-        expect(updateLinksMock).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -336,31 +273,6 @@ describe('Links', () => {
 
         expect(input.placeholder).toBe('linkedin.com/johndoe');
       });
-
-      it("should call `updateLinks` when LinkedIn link's text is changed via the corresponding text input", async () => {
-        render(<div aria-label="Links" id="links" />);
-
-        const updateLinksMock = vi.fn(
-          (
-            _field: 'github' | 'linkedin' | 'telegram' | 'website',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Links
-            {...getProps({ functions: { updateLinks: updateLinksMock } })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'LinkedIn (text)' });
-
-        await user.type(input, 's');
-
-        expect(updateLinksMock).toHaveBeenCalledTimes(1);
-      });
     });
 
     describe('URL', () => {
@@ -394,31 +306,6 @@ describe('Links', () => {
         });
 
         expect(input.placeholder).toBe('https://linkedin.com/johndoe/');
-      });
-
-      it("should call `updateLinks` when LinkedIn link's URL is changed", async () => {
-        render(<div aria-label="Links" id="links" />);
-
-        const updateLinksMock = vi.fn(
-          (
-            _field: 'github' | 'linkedin' | 'telegram' | 'website',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Links
-            {...getProps({ functions: { updateLinks: updateLinksMock } })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'LinkedIn (link)' });
-
-        await user.type(input, 's');
-
-        expect(updateLinksMock).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -456,31 +343,6 @@ describe('Links', () => {
 
         expect(input.placeholder).toBe('@johndoe');
       });
-
-      it("should call `updateLinks` when Telegram link's text is changed via the corresponding text input", async () => {
-        render(<div aria-label="Links" id="links" />);
-
-        const updateLinksMock = vi.fn(
-          (
-            _field: 'github' | 'linkedin' | 'telegram' | 'website',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Links
-            {...getProps({ functions: { updateLinks: updateLinksMock } })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'Telegram (text)' });
-
-        await user.type(input, 's');
-
-        expect(updateLinksMock).toHaveBeenCalledTimes(1);
-      });
     });
 
     describe('URL', () => {
@@ -514,31 +376,6 @@ describe('Links', () => {
         });
 
         expect(input.placeholder).toBe('https://t.me/johndoe/');
-      });
-
-      it("should call `updateLinks` when Telegram link's URL is changed via the corresponding text input", async () => {
-        render(<div aria-label="Links" id="links" />);
-
-        const updateLinksMock = vi.fn(
-          (
-            _field: 'github' | 'linkedin' | 'telegram' | 'website',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Links
-            {...getProps({ functions: { updateLinks: updateLinksMock } })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'Telegram (link)' });
-
-        await user.type(input, 's');
-
-        expect(updateLinksMock).toHaveBeenCalledTimes(1);
       });
     });
   });

@@ -39,6 +39,31 @@ describe('Certifications', () => {
     expect(certifications).toBeInTheDocument();
   });
 
+  describe.each([
+    { state: 'empty', value: '' },
+    { state: 'populated', value: 'Existing entry' },
+  ])('$state certification fields', ({ value }) => {
+    it.each([
+      ['Certificates', 'certificates'],
+      ['Skills', 'skills'],
+      ['Interests', 'interests'],
+    ] as const)('sends %s to the correct field', async (name, field) => {
+      const updateCertifications =
+        vi.fn<CertificationsProps['functions']['updateCertifications']>();
+      const props = getProps({ functions: { updateCertifications } });
+      render(
+        <Certifications {...props} data={{ ...props.data, [field]: value }} />,
+      );
+
+      await userEvent.setup().type(screen.getByRole('textbox', { name }), 's');
+
+      expect(updateCertifications).toHaveBeenCalledExactlyOnceWith(
+        field,
+        `${value}s`,
+      );
+    });
+  });
+
   describe('Certificates', () => {
     it('should render a text area for Certificates', () => {
       render(<div aria-label="Certifications" id="certifications" />);
@@ -73,29 +98,6 @@ describe('Certifications', () => {
       expect(textArea.placeholder).toBe(
         'List any relevant certifications, e.g., AWS Certified Cloud Practitioner, Google IT Support Professional Certificate.',
       );
-    });
-
-    it('should call `updateCertifications` when the Certificates value is changed via the text area', async () => {
-      render(<div aria-label="Certifications" id="certifications" />);
-
-      const updateCertificationsMock = vi.fn(
-        (_field: 'certificates' | 'interests' | 'skills', _value: string) => {},
-      );
-
-      render(
-        <Certifications
-          {...getProps({
-            functions: { updateCertifications: updateCertificationsMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const textArea = screen.getByRole('textbox', { name: 'Certificates' });
-
-      await user.type(textArea, 's');
-
-      expect(updateCertificationsMock).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -133,29 +135,6 @@ describe('Certifications', () => {
         'Highlight key skills not covered elsewhere, e.g., Strategic Planning, Problem Solving, Leadership, Teamwork.',
       );
     });
-
-    it('should call updateCertifications when the Skills value is changed via the text area', async () => {
-      render(<div aria-label="Certifications" id="certifications" />);
-
-      const updateCertificationsMock = vi.fn(
-        (_field: 'certificates' | 'interests' | 'skills', _value: string) => {},
-      );
-
-      render(
-        <Certifications
-          {...getProps({
-            functions: { updateCertifications: updateCertificationsMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const textArea = screen.getByRole('textbox', { name: 'Skills' });
-
-      await user.type(textArea, 's');
-
-      expect(updateCertificationsMock).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('Interests', () => {
@@ -191,29 +170,6 @@ describe('Certifications', () => {
       expect(textArea.placeholder).toBe(
         'Mention relevant interests that showcase personality or relate to the field, e.g., Open Source Contributions, Tech Meetups, Hiking.',
       );
-    });
-
-    it('should call `updateCertifications` when the Interests value is changed via the text area', async () => {
-      render(<div aria-label="Certifications" id="certifications" />);
-
-      const updateCertificationsMock = vi.fn(
-        (_field: 'certificates' | 'interests' | 'skills', _value: string) => {},
-      );
-
-      render(
-        <Certifications
-          {...getProps({
-            functions: { updateCertifications: updateCertificationsMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const textArea = screen.getByRole('textbox', { name: 'Interests' });
-
-      await user.type(textArea, 's');
-
-      expect(updateCertificationsMock).toHaveBeenCalledTimes(1);
     });
   });
 
