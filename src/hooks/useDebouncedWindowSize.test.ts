@@ -2,54 +2,59 @@ import { act, renderHook } from '@testing-library/react';
 
 import useDebouncedWindowSize from './useDebouncedWindowSize';
 
-vi.useFakeTimers();
-
 describe('useDebouncedWindowSize', () => {
-  const initialInnerHeight = window.innerHeight;
-  const initialInnerWidth = window.innerWidth;
-  const initialOuterHeight = window.outerHeight;
-  const initialOuterWidth = window.outerWidth;
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   it('should return the initial window size on mount', () => {
     const { result } = renderHook(() => useDebouncedWindowSize());
 
-    expect(result.current.innerHeight).toBe(initialInnerHeight);
-    expect(result.current.innerWidth).toBe(initialInnerWidth);
-    expect(result.current.outerHeight).toBe(initialOuterHeight);
-    expect(result.current.outerWidth).toBe(initialOuterWidth);
+    expect(result.current).toEqual({
+      innerHeight: window.innerHeight,
+      innerWidth: window.innerWidth,
+      outerHeight: window.outerHeight,
+      outerWidth: window.outerWidth,
+    });
   });
 
-  it('should update the window size after a debounced resize', async () => {
+  it('waits for the last resize before publishing the latest width', () => {
+    const initialWidth = window.innerWidth;
     const { result } = renderHook(() => useDebouncedWindowSize());
 
-    await act(async () => {
-      Object.defineProperty(window, 'innerWidth', {
-        configurable: true,
-        value: 1024,
-        writable: true,
-      });
-
+    act(() => {
+      vi.stubGlobal('innerWidth', initialWidth + 100);
       window.dispatchEvent(new Event('resize'));
+      vi.advanceTimersByTime(600);
+
+      vi.stubGlobal('innerWidth', initialWidth + 200);
+      window.dispatchEvent(new Event('resize'));
+      // The first resize's delay has elapsed, but the second one's has not.
+      vi.advanceTimersByTime(500);
     });
+    expect(result.current.innerWidth).toBe(initialWidth);
 
-    // The state shouldn't have been called yet because of the debounce.
-    expect(result.current.innerWidth).toBe(initialInnerWidth);
-
-    await act(async () => {
+    act(() => {
       vi.runAllTimers();
     });
-
-    expect(result.current.innerWidth).toBe(1024);
+    expect(result.current.innerWidth).toBe(initialWidth + 200);
   });
 
-  it('should clean up the event listener on unmount', async () => {
-    const spy = vi.spyOn(window, 'removeEventListener');
+  it('removes the registered resize listener on unmount', () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
     const { unmount } = renderHook(() => useDebouncedWindowSize());
+    const listener = add.mock.calls.find(([event]) => event === 'resize')?.[1];
+    expect(listener).toBeTypeOf('function');
 
-    await act(async () => {
-      unmount();
-    });
+    unmount();
 
-    expect(spy).toHaveBeenCalledWith('resize', expect.any(Function));
+    expect(remove).toHaveBeenCalledWith('resize', listener);
   });
 });
