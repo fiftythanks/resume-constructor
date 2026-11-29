@@ -1,15 +1,6 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Font, PDFDownloadLink, usePDF } from '@react-pdf/renderer';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfjsWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 import useDebouncedWindowSize from '@/hooks/useDebouncedWindowSize';
 
@@ -17,18 +8,15 @@ import Button from '@/components/Button';
 import Popup from '@/components/Popup';
 
 import getResumePdfFileName from './getResumePdfFileName';
+import PreviewPage from './PreviewPage';
 import ResumeDocument from './ResumeDocument';
 
 import closeSrc from '@/assets/icons/cross.svg';
 
 import type { ResumeData, SectionId } from '@/types/resumeData';
-import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import type { ReadonlyDeep } from 'type-fest';
 
 import './Preview.scss';
-
-// Set path to the compiled worker asset.
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 
 /**
  * Aspect ratio defined in `@react-pdf/renderer` for standard A4 page size.
@@ -51,29 +39,18 @@ export interface PreviewProps {
 export default function Preview({
   activeSectionIds,
   data,
-  id = 'resume-preview-dialog',
+  id,
   isShown,
   onClose,
 }: ReadonlyDeep<PreviewProps>) {
   const [instance, updateInstance] = usePDF();
   const [canvasSize, setCanvasSize] = useState({ height: 0, width: 0 });
-  const [canvasNode, setCanvasNode] = useState<HTMLCanvasElement | null>(null);
-  const [textLayerNode, setTextLayerNode] = useState<HTMLDivElement | null>(
-    null,
-  );
   const [numPages, setNumPages] = useState(0);
   const popupRef = useRef<HTMLDialogElement | null>(null);
   const { innerWidth: viewportWidth } = useDebouncedWindowSize();
 
   // 1-based page indices matching PDF.js page conventions.
   const [openedPageIndex, setOpenedPageIndex] = useState(1);
-
-  const canvasCallbackRef = useCallback((node: HTMLCanvasElement | null) => {
-    setCanvasNode(node);
-  }, []);
-  const textLayerCallbackRef = useCallback((node: HTMLDivElement | null) => {
-    setTextLayerNode(node);
-  }, []);
 
   /**
    * If fonts are not loaded manually prior to rendering the document,
@@ -153,160 +130,19 @@ export default function Preview({
     setCanvasSize({ height: width / A4_ASPECT_RATIO, width });
   }, [isShown, viewportWidth]);
 
-  // Renders the document with PDF.js on canvas with transparent text layer overlay.
-  useEffect(() => {
-    const blob = instance.blob;
-    if (blob === null || canvasNode === null) return;
-
-    let isCancelled = false;
-    let renderTask: null | RenderTask = null;
-    let textLayerInstance: null | pdfjsLib.TextLayer = null;
-
-    async function loadAndRender(targetBlob: Blob) {
-      let pdf: PDFDocumentProxy;
-      let page: PDFPageProxy;
-
-      // ======================================================================
-      // PDF PAGE PROXY
-      // ======================================================================
-
-      // `pdf` initialisation.
-      try {
-        const buffer = await targetBlob.arrayBuffer();
-
-        if (isCancelled) return;
-
-        const loadingTask = pdfjsLib.getDocument({
-          data: new Uint8Array(buffer),
-        });
-        pdf = await loadingTask.promise;
-
-        if (isCancelled) return;
-
-        setNumPages(pdf.numPages);
-      } catch (e: unknown) {
-        if (e instanceof Error && e.name === 'RenderingCancelledException') {
-          return;
-        }
-
-        console.error(e);
-        return;
-      }
-
-      // `page` initialisation.
-      try {
-        page = await pdf.getPage(openedPageIndex);
-
-        if (isCancelled) return;
-      } catch (e: unknown) {
-        if (e instanceof Error && e.name === 'RenderingCancelledException') {
-          return;
-        }
-
-        console.error(e);
-        return;
-      }
-
-      // ======================================================================
-      // PDF DOCUMENT RENDER
-      // ======================================================================
-
-      if (canvasNode === null || !canvasNode.isConnected) {
-        return;
-      }
-
-      const viewport = page.getViewport({ scale: 2.0 });
-
-      canvasNode.width = viewport.width;
-      canvasNode.height = viewport.height;
-      canvasNode.style.width = '100%';
-      canvasNode.style.height = '100%';
-
-      const canvasContext = canvasNode.getContext('2d');
-      if (canvasContext === null) return;
-
-      try {
-        renderTask = page.render({
-          canvas: canvasNode,
-          viewport,
-        });
-
-        await renderTask.promise;
-      } catch (e: unknown) {
-        if (e instanceof Error && e.name === 'RenderingCancelledException') {
-          return;
-        }
-
-        console.error(e);
-      }
-
-      // ======================================================================
-      // TEXT LAYER RENDER
-      // ======================================================================
-
-      if (isCancelled || textLayerNode === null || !textLayerNode.isConnected) {
-        return;
-      }
-
-      try {
-        textLayerNode.replaceChildren();
-
-        const textContent = await page.getTextContent();
-        if (isCancelled) return;
-
-        const unscaledViewport = page.getViewport({ scale: 1.0 });
-        const displayScale =
-          canvasSize.width > 0
-            ? canvasSize.width / unscaledViewport.width
-            : 1.0;
-
-        textLayerNode.style.setProperty('--scale-factor', `${displayScale}`);
-
-        textLayerInstance = new pdfjsLib.TextLayer({
-          container: textLayerNode,
-          textContentSource: textContent,
-          viewport: page.getViewport({ scale: displayScale }),
-        });
-
-        await textLayerInstance.render();
-      } catch (e: unknown) {
-        if (
-          e instanceof Error &&
-          (e.name === 'RenderingCancelledException' ||
-            e.name === 'AbortException')
-        ) {
-          return;
-        }
-
-        console.error(e);
-      }
-    }
-
-    void loadAndRender(blob);
-
-    return () => {
-      isCancelled = true;
-      renderTask?.cancel();
-      textLayerInstance?.cancel();
-    };
-  }, [
-    canvasNode,
-    canvasSize.width,
-    instance.blob,
-    openedPageIndex,
-    textLayerNode,
-  ]);
-
   const fileName = useMemo(
     () => getResumePdfFileName(data.personal.fullName),
     [data.personal.fullName],
   );
 
+  // A destructured default makes React Compiler 1.0.0 skip this with Babel 8.
+  const dialogId = id === undefined ? 'resume-preview-dialog' : id;
+
   return (
     <Popup
       block="Preview"
       externalRef={popupRef}
-      id={id}
+      id={dialogId}
       isShown={isShown}
       title="Preview"
       onClose={onClose}
@@ -380,19 +216,11 @@ export default function Preview({
                 width: canvasSize.width,
               }}
             >
-              <canvas
-                aria-label="Resume page canvas"
-                className="Preview-Canvas"
-                data-testid="preview-canvas"
-                ref={canvasCallbackRef}
-                role="img"
-              />
-              <div
-                aria-label="Text selection layer"
-                className="Preview-TextLayer textLayer"
-                data-testid="preview-text-layer"
-                ref={textLayerCallbackRef}
-                role="region"
+              <PreviewPage
+                blob={instance.blob}
+                displayWidth={canvasSize.width}
+                pageNumber={openedPageIndex}
+                onPageCount={setNumPages}
               />
             </div>
           </div>

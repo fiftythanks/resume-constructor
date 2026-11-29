@@ -1,5 +1,12 @@
 import * as renderer from '@react-pdf/renderer';
-import { render, renderHook, screen } from '@testing-library/react';
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as pdfjsLib from 'pdfjs-dist';
 import '@testing-library/jest-dom/vitest';
@@ -10,6 +17,8 @@ import useResumeData from '@/hooks/useResumeData';
 import Preview from './Preview';
 
 import type { PreviewProps } from './Preview';
+import type { TextContent } from 'pdfjs-dist/types/src/display/api';
+import type { TextLayerParameters } from 'pdfjs-dist/types/src/display/text_layer';
 import type { Mock } from 'vitest';
 
 interface MockInstanceOptions {
@@ -104,7 +113,7 @@ describe('Preview', () => {
 
   function renderPreview(props?: Partial<PreviewProps>) {
     render(<div id="popup-root" />);
-    render(<Preview {...getProps(props)} />);
+    return render(<Preview {...getProps(props)} />);
   }
 
   describe('Modal dialog and accessibility', () => {
@@ -307,6 +316,118 @@ describe('Preview', () => {
       // ASSERT
       expect(textLayer).toBeInTheDocument();
       expect(textLayer).toHaveClass('Preview-TextLayer', 'textLayer');
+    });
+
+    it('keeps the current page selectable when stale page text arrives', async () => {
+      const first = 'First page text';
+      const second = 'Second page text';
+      const firstText = Promise.withResolvers<TextContent>();
+      const usePDFMock = vi.mocked(renderer.usePDF);
+      const getDocumentMock = vi.mocked(pdfjsLib.getDocument);
+      const originalUsePDF = usePDFMock.getMockImplementation();
+      const originalGetDocument = getDocumentMock.getMockImplementation();
+      if (!originalUsePDF || !originalGetDocument) {
+        throw new Error('Expected the shared preview mocks');
+      }
+
+      const task = getDocumentMock({ data: new Uint8Array() });
+      const pdf = await task.promise;
+      const firstPage = await pdf.getPage(1);
+      const secondPage = await pdf.getPage(2);
+      const sample = await firstPage.getTextContent();
+
+      function pageText(str: string): TextContent {
+        return {
+          ...sample,
+          items: sample.items.map((item) =>
+            'str' in item ? { ...item, str } : item,
+          ),
+        };
+      }
+
+      const oldText = pageText(first);
+      const documentInstance = usePDFMock();
+      const page = vi
+        .spyOn(pdf, 'getPage')
+        .mockImplementation(async (number) => {
+          if (number === 1) return firstPage;
+          if (number === 2) return secondPage;
+          throw new Error(`Unexpected page ${number}`);
+        });
+      const firstRequest = vi
+        .spyOn(firstPage, 'getTextContent')
+        .mockReturnValue(firstText.promise);
+      const secondRequest = vi
+        .spyOn(secondPage, 'getTextContent')
+        .mockResolvedValue(pageText(second));
+      // The setup render task does not draw; it only needs to pass the context guard.
+      const context = vi
+        .spyOn(HTMLCanvasElement.prototype, 'getContext')
+        .mockReturnValue({} as CanvasRenderingContext2D);
+      const SetupTextLayer = pdfjsLib.TextLayer;
+      const textLayer = vi.spyOn(pdfjsLib, 'TextLayer').mockImplementation(
+        class extends SetupTextLayer {
+          private readonly options: TextLayerParameters;
+
+          constructor(options: TextLayerParameters) {
+            super(options);
+            this.options = options;
+          }
+
+          override render() {
+            const { container, textContentSource } = this.options;
+            if (!('items' in textContentSource)) {
+              throw new Error('Expected resolved text content');
+            }
+
+            container.replaceChildren(
+              ...textContentSource.items.flatMap((item) =>
+                'str' in item ? [item.str] : [],
+              ),
+            );
+            return super.render();
+          }
+        },
+      );
+      usePDFMock.mockReturnValue(documentInstance);
+      getDocumentMock.mockReturnValue(task);
+
+      try {
+        const view = renderPreview();
+
+        try {
+          const [next] = await screen.findAllByRole('button', {
+            name: 'Next Page',
+          });
+          await waitFor(() => expect(firstRequest).toHaveBeenCalled());
+          await userEvent.setup().click(next);
+
+          const layer = within(
+            screen.getByRole('region', { name: 'Text selection layer' }),
+          );
+          await layer.findByText(second);
+
+          await act(async () => {
+            firstText.resolve(oldText);
+            await firstText.promise;
+          });
+
+          expect(layer.getByText(second)).toBeInTheDocument();
+          expect(layer.queryByText(first)).not.toBeInTheDocument();
+        } finally {
+          view.unmount();
+        }
+      } finally {
+        firstText.resolve(oldText);
+        await firstText.promise;
+        usePDFMock.mockImplementation(originalUsePDF);
+        getDocumentMock.mockImplementation(originalGetDocument);
+        textLayer.mockRestore();
+        context.mockRestore();
+        secondRequest.mockRestore();
+        firstRequest.mockRestore();
+        page.mockRestore();
+      }
     });
   });
 
