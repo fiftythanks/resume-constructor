@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import AppbarIconButton from '@/components/AppbarIconButton';
 
 import useNavbarItemSortable from './useNavbarItemSortable';
+import useSectionSwipe from './useSectionSwipe';
 
 import deleteBtnIconSrc from '@/assets/icons/delete-cross.svg';
 
@@ -55,6 +56,10 @@ export default function NavbarItem({
       sectionId,
       isDraggable,
     });
+  const handlePointerDown = useSectionSwipe(
+    (e) => dndAttributes?.listeners?.onPointerDown?.(e),
+    isDraggable && isEditorMode ? onDeleteSection : undefined,
+  );
 
   const listItemClassName = clsx(
     'NavbarItem',
@@ -89,6 +94,7 @@ export default function NavbarItem({
     ...(dndAttributes !== null && dndAttributes.listeners !== undefined
       ? dndAttributes.listeners
       : {}),
+    onPointerDown: handlePointerDown,
   };
 
   return (
