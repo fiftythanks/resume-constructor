@@ -3,6 +3,7 @@ import type { LiHTMLAttributes, RefObject } from 'react';
 import { clsx } from 'clsx';
 
 import AppbarIconButton from '@/components/AppbarIconButton';
+import Button from '@/components/Button';
 
 import useNavbarItemSortable from './useNavbarItemSortable';
 
@@ -109,22 +110,20 @@ export default function NavbarItem({
 
       {/* Delete-section button. */}
       {isDraggable && isEditorMode && (
-        <button
+        <Button
           aria-label={`Delete ${sectionTitle}`}
-          className="NavbarItem-ControlBtn NavbarItem-ControlBtn_delete"
+          className="NavbarItem-DeleteBtn"
           id={`delete-${sectionId}`}
-          type="button"
           onClick={onDeleteSection}
         >
           <img
             alt="Delete"
-            className="NavbarItem-ControlBtnIcon"
             draggable={false}
             height="12px"
             src={deleteBtnIconSrc}
             width="12px"
           />
-        </button>
+        </Button>
       )}
     </li>
   );
