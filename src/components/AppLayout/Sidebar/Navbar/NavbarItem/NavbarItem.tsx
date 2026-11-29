@@ -115,6 +115,12 @@ export default function NavbarItem({
           className="NavbarItem-DeleteBtn"
           id={`delete-${sectionId}`}
           onClick={onDeleteSection}
+          modifiers={[
+            'Button_size_compactIcon',
+            'Button_background_none',
+            'Button_paddingBlock_none',
+            'Button_paddingInline_none',
+          ]}
         >
           <img
             alt="Delete"

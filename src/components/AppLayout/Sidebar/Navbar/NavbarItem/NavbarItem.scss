@@ -96,30 +96,12 @@
     }
 
     &-DeleteBtn {
-      // Match both classes on the button so shared defaults can load in any order.
-      @at-root #{&}.Button {
-        box-sizing: border-box;
+      flex-shrink: 0;
+
+      @media not (any-pointer: coarse) {
         position: absolute;
         top: -3px;
         right: -3px;
-        border: 0;
-        border-radius: 0;
-        background-color: transparent;
-        padding: 0;
-        width: 15px;
-        height: 15px;
-
-        /* The shared hit-area pseudo-element would cover the row once static. */
-        &::after {
-          content: none;
-        }
-
-        @media (any-pointer: coarse) {
-          position: static;
-          flex-shrink: 0;
-          width: var(--appbar-icon-button-size);
-          height: var(--appbar-icon-button-size);
-        }
       }
     }
 
