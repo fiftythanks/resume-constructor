@@ -150,7 +150,13 @@ export default function Preview({
         type="button"
         onClick={onClose}
       >
-        <img alt="Close Popup" height="32px" src={closeSrc} width="32px" />
+        <img
+          alt="Close Popup"
+          draggable={false}
+          height="32px"
+          src={closeSrc}
+          width="32px"
+        />
       </button>
       {document === undefined ||
       !areFontsLoaded ||

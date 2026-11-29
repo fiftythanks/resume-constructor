@@ -118,7 +118,13 @@ export default function ListItem({
           'Button_background_none',
         ]}
       >
-        <img alt="Delete" height="25px" src={deleteSrc} width="25px" />
+        <img
+          alt="Delete"
+          draggable={false}
+          height="25px"
+          src={deleteSrc}
+          width="25px"
+        />
       </Button>
     </li>
   );
