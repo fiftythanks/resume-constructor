@@ -4,12 +4,6 @@
  * See http://animista.net/license for more info. 
  * w: http://animista.net, t: @cssanimista
  * ---------------------------------------------- */
-
-/**
- * ----------------------------------------
- * animation shake-lr (edited by me)
- * ----------------------------------------
- */
 @keyframes shake-lr {
   0%,
   100% {
@@ -95,30 +89,37 @@
       }
     }
 
-    &-ControlBtn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .NavbarItem-DeleteBtn {
+      box-sizing: border-box;
+      position: absolute;
+      top: -3px;
+      right: -3px;
       border: 0;
-      background: none;
+      border-radius: 0;
+      background-color: transparent;
+      padding: 0;
+      width: 15px;
+      height: 15px;
 
-      &:hover {
-        cursor: pointer;
+      /* The shared hit-area pseudo-element would cover the row once static. */
+      &::after {
+        content: none;
       }
 
-      &_disabled {
-        display: none;
-      }
-
-      &_delete {
-        position: absolute;
-        top: -3px;
-        right: -3px;
-        border-radius: 15px;
-        background-color: hsl(351, 71.3%, 49.2%);
-        padding: 0;
+      img {
+        box-sizing: border-box;
+        border-radius: 50%;
+        background-color: hsl(351deg 71.3% 49.2%);
+        padding: 1.5px;
         width: 15px;
         height: 15px;
+      }
+
+      @media (any-pointer: coarse) {
+        position: static;
+        flex-shrink: 0;
+        width: var(--appbar-icon-button-size);
+        height: var(--appbar-icon-button-size);
       }
     }
   }
