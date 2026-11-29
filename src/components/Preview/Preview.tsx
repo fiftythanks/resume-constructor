@@ -97,7 +97,7 @@ export default function Preview({
     };
   }, []);
 
-  // Prevent `usePDF` from creating a new PDF on every re-render.
+  // Keep the document stable even when this component is not compiled.
   const document = useMemo(() => {
     if (!areFontsLoaded) {
       return;
@@ -130,10 +130,7 @@ export default function Preview({
     setCanvasSize({ height: width / A4_ASPECT_RATIO, width });
   }, [isShown, viewportWidth]);
 
-  const fileName = useMemo(
-    () => getResumePdfFileName(data.personal.fullName),
-    [data.personal.fullName],
-  );
+  const fileName = getResumePdfFileName(data.personal.fullName);
 
   // A destructured default makes React Compiler 1.0.0 skip this with Babel 8.
   const dialogId = id === undefined ? 'resume-preview-dialog' : id;
