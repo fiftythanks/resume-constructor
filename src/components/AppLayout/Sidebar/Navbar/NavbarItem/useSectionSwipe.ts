@@ -28,6 +28,7 @@ export default function useSectionSwipe(
     pending.current = controller;
     const options = { signal: controller.signal, capture: true };
     const doc = down.currentTarget.ownerDocument;
+    const item = down.currentTarget.closest('li');
     let swipingRight = false;
 
     function cancel() {
@@ -36,16 +37,19 @@ export default function useSectionSwipe(
     }
 
     function onMove(e: PointerEvent) {
-      if (e.pointerId !== down.pointerId || swipingRight) return;
+      if (e.pointerId !== down.pointerId) return;
       const dx = e.clientX - down.clientX;
-      const dy = Math.abs(e.clientY - down.clientY);
-      if (Math.max(Math.abs(dx), dy) < DIRECTION_SLOP) return;
-      if (dx > HORIZONTAL_BIAS * dy) {
+      if (!swipingRight) {
+        const dy = Math.abs(e.clientY - down.clientY);
+        if (Math.max(Math.abs(dx), dy) < DIRECTION_SLOP) return;
+        if (dx <= HORIZONTAL_BIAS * dy) {
+          cancel();
+          startDrag(down);
+          return;
+        }
         swipingRight = true;
-      } else {
-        cancel();
-        startDrag(down);
       }
+      item?.style.setProperty('--section-swipe-x', `${Math.max(0, dx)}px`);
     }
 
     function onRelease(e: PointerEvent) {
@@ -61,6 +65,9 @@ export default function useSectionSwipe(
       }
     }
 
+    controller.signal.addEventListener('abort', () => {
+      item?.style.removeProperty('--section-swipe-x');
+    });
     down.currentTarget.addEventListener(
       'contextmenu',
       (e) => e.preventDefault(),
