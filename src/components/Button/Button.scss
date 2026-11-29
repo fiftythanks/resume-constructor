@@ -87,18 +87,6 @@
           --btn-extension-y: #{fn.min-hit-target-extension($height-square)};
         }
       }
-
-      /* Keep the coarse-pointer hit area inside the button's layout box. */
-      &_compactIcon {
-        --btn-width: 15px;
-        --btn-height: var(--btn-width);
-
-        border-radius: 0;
-
-        @media (any-pointer: coarse) {
-          --btn-width: var(--appbar-icon-button-size);
-        }
-      }
     }
 
     @media (pointer: coarse) {
