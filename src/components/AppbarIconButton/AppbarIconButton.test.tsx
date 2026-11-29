@@ -1,3 +1,5 @@
+import type { SubmitEvent } from 'react';
+
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
@@ -48,15 +50,34 @@ describe('AppbarIconButton', () => {
     expect(icon).toHaveAttribute('src', props.iconSrc);
   });
 
-  it('should call `onClick` on a click event', async () => {
+  it('calls onClick without submitting the form by default', async () => {
     const props = getProps();
     const user = userEvent.setup();
-    render(<AppbarIconButton {...props} />);
-
-    const btn = screen.getByRole('button', { name: props.alt! });
+    const onSubmit = vi.fn((e: SubmitEvent<HTMLFormElement>) =>
+      e.preventDefault(),
+    );
+    render(
+      <form onSubmit={onSubmit}>
+        <AppbarIconButton {...props} />
+      </form>,
+    );
+    const btn = screen.getByRole('button', { name: 'Alternative text' });
     await user.click(btn);
 
     expect(props.onClick).toHaveBeenCalledTimes(1);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('does not activate a disabled icon button', async () => {
+    const props = getProps({ disabled: true });
+    const user = userEvent.setup();
+    render(<AppbarIconButton {...props} />);
+    const button = screen.getByRole('button', { name: 'Alternative text' });
+
+    await user.click(button);
+
+    expect(button).toBeDisabled();
+    expect(props.onClick).not.toHaveBeenCalled();
   });
 
   it('should apply the large icon modifier class when `largeIcon` is true', () => {
