@@ -85,13 +85,36 @@ test('only a deliberate right swipe in edit mode deletes its section', async ({
     await swipe.release();
     await expect.poll(ids).toEqual(original);
   }
+  const badge = nav.getByRole('button', { name: 'Delete Education' });
+  const centres = () =>
+    Promise.all(
+      [education, badge].map((control) =>
+        control.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const x = box.left + box.width / 2;
+          const y = box.top + box.height / 2;
+          return document.elementFromPoint(x, y)?.closest('button') === el
+            ? Math.round(x)
+            : null;
+        }),
+      ),
+    );
+  const resting = await centres();
+  const expectOffset = (dx: number) =>
+    expect.poll(centres).toEqual(resting.map((x) => Number(x) + dx));
+
+  expect(resting).not.toContain(null);
   const retreat = await touchTab(cdp, education);
   await retreat.move(80);
+  await expectOffset(80);
   await retreat.move(16);
+  await expectOffset(16);
   await retreat.release();
+  await expectOffset(0);
   const cancelled = await touchTab(cdp, education);
   await cancelled.move(80);
   await cancelled.release(true);
+  await expectOffset(0);
   const protectedTab = await touchTab(cdp, personal);
   await protectedTab.move(80);
   await protectedTab.release();
