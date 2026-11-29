@@ -36,7 +36,7 @@ describe('Button', () => {
     expect(btn).toHaveTextContent('X');
   });
 
-  it('calls onClick without submitting the form by default', async () => {
+  it('should call onClick without submitting the form by default', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn((e: SubmitEvent<HTMLFormElement>) =>
       e.preventDefault(),
@@ -54,7 +54,7 @@ describe('Button', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('does not activate a disabled button', async () => {
+  it('should not activate a disabled button', async () => {
     const user = userEvent.setup();
     render(
       <Button disabled onClick={handleClickMock}>

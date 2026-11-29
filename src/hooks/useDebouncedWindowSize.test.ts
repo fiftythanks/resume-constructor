@@ -24,7 +24,7 @@ describe('useDebouncedWindowSize', () => {
     });
   });
 
-  it('waits for the last resize before publishing the latest width', () => {
+  it('should wait for the last resize before publishing the latest width', () => {
     const initialWidth = window.innerWidth;
     const { result } = renderHook(() => useDebouncedWindowSize());
 
@@ -46,7 +46,7 @@ describe('useDebouncedWindowSize', () => {
     expect(result.current.innerWidth).toBe(initialWidth + 200);
   });
 
-  it('removes the registered resize listener on unmount', () => {
+  it('should remove the registered resize listener on unmount', () => {
     const add = vi.spyOn(window, 'addEventListener');
     const remove = vi.spyOn(window, 'removeEventListener');
     const { unmount } = renderHook(() => useDebouncedWindowSize());

@@ -47,7 +47,7 @@ describe('Certifications', () => {
       ['Certificates', 'certificates'],
       ['Skills', 'skills'],
       ['Interests', 'interests'],
-    ] as const)('sends %s to the correct field', async (name, field) => {
+    ] as const)('should send %s to the correct field', async (name, field) => {
       const updateCertifications =
         vi.fn<CertificationsProps['functions']['updateCertifications']>();
       const props = getProps({ functions: { updateCertifications } });

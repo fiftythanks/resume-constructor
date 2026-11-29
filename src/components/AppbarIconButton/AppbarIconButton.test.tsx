@@ -50,7 +50,7 @@ describe('AppbarIconButton', () => {
     expect(icon).toHaveAttribute('src', props.iconSrc);
   });
 
-  it('calls onClick without submitting the form by default', async () => {
+  it('should call onClick without submitting the form by default', async () => {
     const props = getProps();
     const user = userEvent.setup();
     const onSubmit = vi.fn((e: SubmitEvent<HTMLFormElement>) =>
@@ -68,7 +68,7 @@ describe('AppbarIconButton', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('does not activate a disabled icon button', async () => {
+  it('should not activate a disabled icon button', async () => {
     const props = getProps({ disabled: true });
     const user = userEvent.setup();
     render(<AppbarIconButton {...props} />);
