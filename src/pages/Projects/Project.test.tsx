@@ -79,6 +79,46 @@ describe('Project', () => {
     expect(firstFormFieldRef.current).toBe(projectNameField);
   });
 
+  it.each([
+    ['Project Name', 'projectName'],
+    ['Tech Stack', 'stack'],
+  ] as const)('sends edits to %s to the correct field', async (name, field) => {
+    const editText = vi.fn<ProjectProps['functions']['editText']>();
+    const props = getProps();
+    render(<Project {...props} functions={{ ...props.functions, editText }} />);
+
+    await userEvent.setup().type(screen.getByRole('textbox', { name }), 's');
+
+    expect(editText).toHaveBeenCalledExactlyOnceWith(
+      field,
+      `${props.data[field]}s`,
+    );
+  });
+
+  it.each([
+    ['Code (text)', 'code', 'text'],
+    ['Code (link)', 'code', 'link'],
+    ['Demo (text)', 'demo', 'text'],
+    ['Demo (link)', 'demo', 'link'],
+  ] as const)(
+    'sends edits to %s to the correct project link',
+    async (name, site, field) => {
+      const editLink = vi.fn<ProjectProps['functions']['editLink']>();
+      const props = getProps();
+      render(
+        <Project {...props} functions={{ ...props.functions, editLink }} />,
+      );
+
+      await userEvent.setup().type(screen.getByRole('textbox', { name }), 's');
+
+      expect(editLink).toHaveBeenCalledExactlyOnceWith(
+        site,
+        field,
+        `${props.data[site][field]}s`,
+      );
+    },
+  );
+
   describe('Project Name', () => {
     it('should render a text input for Project Name', () => {
       render(<Project {...getProps()} />);
@@ -107,27 +147,6 @@ describe('Project', () => {
       });
 
       expect(input.value).toBe(props.data.projectName);
-    });
-
-    it('should call `editText` on Project Name change via the corresponding text input', async () => {
-      const editTextMock = vi.fn(
-        (_field: 'projectName' | 'stack', _value: string) => {},
-      );
-
-      render(
-        <Project
-          {...getProps({
-            functions: { ...getProps().functions, editText: editTextMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const input = screen.getByRole('textbox', { name: 'Project Name' });
-
-      await user.type(input, 's');
-
-      expect(editTextMock).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -161,27 +180,6 @@ describe('Project', () => {
       });
 
       expect(input.value).toBe(props.data.stack);
-    });
-
-    it('should call `editText` on Tech Stack change via the corresponding text input', async () => {
-      const editTextMock = vi.fn(
-        (_field: 'projectName' | 'stack', _value: string) => {},
-      );
-
-      render(
-        <Project
-          {...getProps({
-            functions: { ...getProps().functions, editText: editTextMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const input = screen.getByRole('textbox', { name: 'Tech Stack' });
-
-      await user.type(input, 's');
-
-      expect(editTextMock).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -291,31 +289,6 @@ describe('Project', () => {
 
         expect(input.value).toBe(props.data.code.text);
       });
-
-      it("should call `editLink` on Code link's text change via the corresponding text input", async () => {
-        const editLinkMock = vi.fn(
-          (
-            _field: 'code' | 'demo',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Project
-            {...getProps({
-              functions: { ...getProps().functions, editLink: editLinkMock },
-            })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'Code (text)' });
-
-        await user.type(input, 's');
-
-        expect(editLinkMock).toHaveBeenCalledTimes(1);
-      });
     });
 
     describe('URL', () => {
@@ -348,31 +321,6 @@ describe('Project', () => {
         });
 
         expect(input.value).toBe(props.data.code.link);
-      });
-
-      it("should call `editLink` on Code link's URL change via the corresponding text input", async () => {
-        const editLinkMock = vi.fn(
-          (
-            _field: 'code' | 'demo',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Project
-            {...getProps({
-              functions: { ...getProps().functions, editLink: editLinkMock },
-            })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'Code (link)' });
-
-        await user.type(input, 's');
-
-        expect(editLinkMock).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -407,31 +355,6 @@ describe('Project', () => {
 
         expect(input.value).toBe(props.data.demo.text);
       });
-
-      it("should call `editLink` on Demo link's text change via the corresponding text input", async () => {
-        const editLinkMock = vi.fn(
-          (
-            _field: 'code' | 'demo',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Project
-            {...getProps({
-              functions: { ...getProps().functions, editLink: editLinkMock },
-            })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'Demo (text)' });
-
-        await user.type(input, 's');
-
-        expect(editLinkMock).toHaveBeenCalledTimes(1);
-      });
     });
 
     describe('URL', () => {
@@ -464,31 +387,6 @@ describe('Project', () => {
         });
 
         expect(input.value).toBe(props.data.demo.link);
-      });
-
-      it("should call `editLink` on Demo link's URL change via the corresponding text input", async () => {
-        const editLinkMock = vi.fn(
-          (
-            _field: 'code' | 'demo',
-            _type: 'link' | 'text',
-            _value: string,
-          ) => {},
-        );
-
-        render(
-          <Project
-            {...getProps({
-              functions: { ...getProps().functions, editLink: editLinkMock },
-            })}
-          />,
-        );
-
-        const user = userEvent.setup();
-        const input = screen.getByRole('textbox', { name: 'Demo (link)' });
-
-        await user.type(input, 's');
-
-        expect(editLinkMock).toHaveBeenCalledTimes(1);
       });
     });
   });

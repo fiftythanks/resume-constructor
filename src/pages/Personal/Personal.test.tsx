@@ -48,6 +48,27 @@ describe('Personal', () => {
     expect(ref.current).toBe(personal);
   });
 
+  it.each([
+    ['Full Name', 'fullName'],
+    ['Job Title', 'jobTitle'],
+    ['Email', 'email'],
+    ['Phone', 'phone'],
+    ['Address', 'address'],
+    ['Summary', 'summary'],
+  ] as const)('sends edits to %s to the correct field', async (name, field) => {
+    const updatePersonal =
+      vi.fn<PersonalProps['functions']['updatePersonal']>();
+    const props = getProps({ functions: { updatePersonal } });
+    render(<Personal {...props} />);
+
+    await userEvent.setup().type(screen.getByRole('textbox', { name }), 's');
+
+    expect(updatePersonal).toHaveBeenCalledExactlyOnceWith(
+      field,
+      `${props.data[field]}s`,
+    );
+  });
+
   describe('Full Name', () => {
     it('should render a text input for Full Name', () => {
       render(<Personal {...getProps()} />);
@@ -76,31 +97,6 @@ describe('Personal', () => {
       });
 
       expect(input.value).toBe(props.data.fullName);
-    });
-
-    it("should call `updatePersonal` when the text input's value is changed", async () => {
-      const updatePersonalMock = vi.fn(
-        (
-          _field:
-            'address' | 'email' | 'fullName' | 'jobTitle' | 'phone' | 'summary',
-          _value: string,
-        ) => {},
-      );
-
-      render(
-        <Personal
-          {...getProps({
-            functions: { updatePersonal: updatePersonalMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const input = screen.getByRole('textbox', { name: 'Full Name' });
-
-      await user.type(input, 's');
-
-      expect(updatePersonalMock).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -133,31 +129,6 @@ describe('Personal', () => {
 
       expect(input.value).toBe(props.data.jobTitle);
     });
-
-    it("should call `updatePersonal` when the text input's value is changed", async () => {
-      const updatePersonalMock = vi.fn(
-        (
-          _field:
-            'address' | 'email' | 'fullName' | 'jobTitle' | 'phone' | 'summary',
-          _value: string,
-        ) => {},
-      );
-
-      render(
-        <Personal
-          {...getProps({
-            functions: { updatePersonal: updatePersonalMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const input = screen.getByRole('textbox', { name: 'Job Title' });
-
-      await user.type(input, 's');
-
-      expect(updatePersonalMock).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('Email', () => {
@@ -188,31 +159,6 @@ describe('Personal', () => {
       });
 
       expect(input.value).toBe(props.data.email);
-    });
-
-    it("should call `updatePersonal` when the text input's value is changed", async () => {
-      const updatePersonalMock = vi.fn(
-        (
-          _field:
-            'address' | 'email' | 'fullName' | 'jobTitle' | 'phone' | 'summary',
-          _value: string,
-        ) => {},
-      );
-
-      render(
-        <Personal
-          {...getProps({
-            functions: { updatePersonal: updatePersonalMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const input = screen.getByRole('textbox', { name: 'Email' });
-
-      await user.type(input, 's');
-
-      expect(updatePersonalMock).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -245,31 +191,6 @@ describe('Personal', () => {
 
       expect(input.value).toBe(props.data.phone);
     });
-
-    it("should call `updatePersonal` when the text input's value is changed", async () => {
-      const updatePersonalMock = vi.fn(
-        (
-          _field:
-            'address' | 'email' | 'fullName' | 'jobTitle' | 'phone' | 'summary',
-          _value: string,
-        ) => {},
-      );
-
-      render(
-        <Personal
-          {...getProps({
-            functions: { updatePersonal: updatePersonalMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const input = screen.getByRole('textbox', { name: 'Phone' });
-
-      await user.type(input, 's');
-
-      expect(updatePersonalMock).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('Address', () => {
@@ -300,31 +221,6 @@ describe('Personal', () => {
       });
 
       expect(input.value).toBe(props.data.address);
-    });
-
-    it("should call `updatePersonal` when the text input's value is changed", async () => {
-      const updatePersonalMock = vi.fn(
-        (
-          _field:
-            'address' | 'email' | 'fullName' | 'jobTitle' | 'phone' | 'summary',
-          _value: string,
-        ) => {},
-      );
-
-      render(
-        <Personal
-          {...getProps({
-            functions: { updatePersonal: updatePersonalMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const input = screen.getByRole('textbox', { name: 'Address' });
-
-      await user.type(input, 's');
-
-      expect(updatePersonalMock).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -358,31 +254,6 @@ describe('Personal', () => {
       });
 
       expect(textarea.value).toBe(props.data.summary);
-    });
-
-    it("should call `updatePersonal` when the textarea's value is changed", async () => {
-      const updatePersonalMock = vi.fn(
-        (
-          _field:
-            'address' | 'email' | 'fullName' | 'jobTitle' | 'phone' | 'summary',
-          _value: string,
-        ) => {},
-      );
-
-      render(
-        <Personal
-          {...getProps({
-            functions: { updatePersonal: updatePersonalMock },
-          })}
-        />,
-      );
-
-      const user = userEvent.setup();
-      const textarea = screen.getByRole('textbox', { name: 'Summary' });
-
-      await user.type(textarea, 's');
-
-      expect(updatePersonalMock).toHaveBeenCalledTimes(1);
     });
   });
 });
