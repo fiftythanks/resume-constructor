@@ -71,6 +71,19 @@ describe('App', () => {
   });
 
   describe('AppLayout', () => {
+    it('opens the navbar when the pointer moves inside its icon before release', async () => {
+      await renderApp();
+      const toggle = page.getByRole('button', { name: 'Navigation' });
+      const icon = toggle.getByRole('img');
+
+      await userEvent.pointer([
+        { target: icon, coords: { x: 5, y: 10 }, keys: '[MouseLeft>]' },
+        { target: icon, coords: { x: 15, y: 10 }, keys: '[/MouseLeft]' },
+      ]);
+
+      await expect.element(toggle).toHaveAttribute('aria-expanded', 'true');
+    });
+
     describe('Navbar focus restoration', () => {
       it('returns focus to Add Sections when the popup is closed', async () => {
         await renderApp();

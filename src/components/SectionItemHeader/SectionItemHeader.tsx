@@ -231,7 +231,13 @@ export default function SectionItemHeader({
             onFocus={handleFocus}
             onKeyDown={handleKeyDown}
           >
-            <img alt="Previous" height="25px" src={prevSrc} width="25px" />
+            <img
+              alt="Previous"
+              draggable={false}
+              height="25px"
+              src={prevSrc}
+              width="25px"
+            />
           </Button>
         )}
         {canShowNext && (
@@ -245,7 +251,13 @@ export default function SectionItemHeader({
             onFocus={handleNextFocus}
             onKeyDown={handleNextKeyDown}
           >
-            <img alt="Next" height="25px" src={nextSrc} width="25px" />
+            <img
+              alt="Next"
+              draggable={false}
+              height="25px"
+              src={nextSrc}
+              width="25px"
+            />
           </Button>
         )}
         <Button
@@ -257,7 +269,13 @@ export default function SectionItemHeader({
           onFocus={handleAddFocus}
           onKeyDown={handleAddKeyDown}
         >
-          <img alt="Add" height="25px" src={addSrc} width="25px" />
+          <img
+            alt="Add"
+            draggable={false}
+            height="25px"
+            src={addSrc}
+            width="25px"
+          />
         </Button>
         {canDelete && (
           <Button
@@ -273,7 +291,13 @@ export default function SectionItemHeader({
               'Button_background_none',
             ]}
           >
-            <img alt="Delete" height="25px" src={deleteSrc} width="25px" />
+            <img
+              alt="Delete"
+              draggable={false}
+              height="25px"
+              src={deleteSrc}
+              width="25px"
+            />
           </Button>
         )}
       </div>

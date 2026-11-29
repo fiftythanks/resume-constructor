@@ -51,6 +51,7 @@ export default function AppbarIconButton({
     <button className={btnClassName} ref={ref} type="button" {...rest}>
       <img
         alt={alt}
+        draggable={false}
         height="25px"
         src={iconSrc}
         width="25px"
