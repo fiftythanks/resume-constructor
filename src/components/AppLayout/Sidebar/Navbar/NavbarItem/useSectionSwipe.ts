@@ -29,6 +29,7 @@ export default function useSectionSwipe(
     const options = { signal: controller.signal, capture: true };
     const doc = down.currentTarget.ownerDocument;
     const item = down.currentTarget.closest('li');
+    const tabWidth = down.currentTarget.offsetWidth;
     let swipingRight = false;
 
     function cancel() {
@@ -49,7 +50,10 @@ export default function useSectionSwipe(
         }
         swipingRight = true;
       }
-      item?.style.setProperty('--section-swipe-px', String(Math.max(0, dx)));
+      item?.style.setProperty(
+        '--section-swipe-tabs',
+        String(Math.max(0, dx) / tabWidth),
+      );
     }
 
     function onRelease(e: PointerEvent) {
@@ -66,7 +70,7 @@ export default function useSectionSwipe(
     }
 
     controller.signal.addEventListener('abort', () => {
-      item?.style.removeProperty('--section-swipe-px');
+      item?.style.removeProperty('--section-swipe-tabs');
     });
     down.currentTarget.addEventListener(
       'contextmenu',

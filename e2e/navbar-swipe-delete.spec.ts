@@ -9,7 +9,10 @@ type Point = { x: number; y: number };
 async function touchTab(cdp: CDPSession, tab: Locator) {
   const { x, y } = await tab.evaluate((el) => {
     const box = el.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    return {
+      x: Math.round(box.left + box.width / 2),
+      y: Math.round(box.top + box.height / 2),
+    };
   });
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
@@ -112,25 +115,26 @@ test('only a deliberate right swipe in edit mode deletes its section', async ({
     expect.poll(appearance).toEqual(
       resting.map(({ x }) => ({
         x: Number(x) + dx,
-        opacity: expect.closeTo(opacity, 2),
+        opacity: opacity === 0 ? 0 : expect.closeTo(opacity, 2),
       })),
     );
 
   expect(resting.map(({ x }) => x)).not.toContain(null);
+  const tabWidth = await education.evaluate((tab) => tab.clientWidth);
   const retreat = await touchTab(cdp, education);
-  await retreat.move(80);
-  await expectSwipe(80, 0.425);
-  await retreat.move(128);
-  await expectSwipe(128, 0.08);
-  await retreat.move(160);
-  await expectSwipe(160, 0.08);
-  await retreat.move(16);
-  await expectSwipe(16, 0.885);
+  await retreat.move(tabWidth);
+  await expectSwipe(tabWidth, 0.5);
+  await retreat.move(2 * tabWidth);
+  await expectSwipe(2 * tabWidth, 0);
+  await retreat.move(3 * tabWidth);
+  await expectSwipe(3 * tabWidth, 0);
+  await retreat.move(tabWidth / 2);
+  await expectSwipe(tabWidth / 2, 0.75);
   await retreat.release();
   await expectSwipe(0, 1);
   const cancelled = await touchTab(cdp, education);
-  await cancelled.move(80);
-  await expectSwipe(80, 0.425);
+  await cancelled.move(2 * tabWidth);
+  await expectSwipe(2 * tabWidth, 0);
   await cancelled.release(true);
   await expectSwipe(0, 1);
   const protectedTab = await touchTab(cdp, personal);

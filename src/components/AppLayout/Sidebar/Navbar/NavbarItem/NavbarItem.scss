@@ -44,18 +44,12 @@
 
 @layer blocks {
   .NavbarItem {
-    $faint-at-px: 128;
-    $faint-opacity: 0.08;
-
     display: flex;
     position: relative;
-    translate: calc(var(--section-swipe-px) * 1px);
+    translate: calc(var(--section-swipe-tabs) * var(--appbar-icon-button-size));
     gap: 0.5rem;
     align-items: center;
-    opacity: max(
-      $faint-opacity,
-      1 - (1 - $faint-opacity) * var(--section-swipe-px, 0) / $faint-at-px
-    );
+    opacity: max(0, 1 - var(--section-swipe-tabs, 0) / 2);
     padding: 0;
     min-width: var(--appbar-icon-button-size);
     min-height: var(--appbar-icon-button-size);
