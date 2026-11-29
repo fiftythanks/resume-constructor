@@ -1,3 +1,7 @@
+$translate-x: calc(
+  -1 * (2 * var(--inner-padding-inline) + var(--appbar-icon-button-size))
+);
+
 @layer blocks {
   .Navbar {
     display: flex;
@@ -17,7 +21,7 @@
     padding-inline: var(--inner-padding-inline);
 
     &_hidden {
-      transform: translateX(-100%);
+      transform: translateX($translate-x);
       transition:
         transform 0.2s ease-in,
         opacity 0.2s ease-in,
@@ -54,12 +58,6 @@
     &-Control {
       &_editing {
         background-color: var(--opened-section-color);
-      }
-    }
-
-    @media (any-pointer: coarse) {
-      &-Items {
-        align-items: flex-start;
       }
     }
   }
