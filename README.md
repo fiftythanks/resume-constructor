@@ -27,7 +27,7 @@ Automatically generate a standard software engineering CV from your content.
 ### Key Engineering Highlights
 
 - **Architecture:** Reusable UI, feature composition and business logic are separated, with meaningful extracted logic and its tests colocated. See the [TypeScript and React reference](docs/reference/typescript-react.md).
-- **Build System:** Vite and Vitest configuration lives in [`vite.config.ts`](vite.config.ts) and [`vitest.config.ts`](vitest.config.ts).
+- **Build System:** [`vite.config.ts`](vite.config.ts) enables React Compiler for the app. [`vitest.config.ts`](vitest.config.ts) configures the test projects.
 - **Type Safety:** Deep immutability is the default through `ReadonlyDeep`. `ReadonlyExcept` is available for legitimate mutable exceptions such as refs; it is not required for every component.
 - **Testing Strategy:** Pure logic runs in Node, component and hook contracts run in a simulated DOM, and browser-dependent interactions such as native dialogs, focus geometry and drag-and-drop run in Chromium. Playwright also provides E2E and visual tests. See the [testing reference](docs/reference/testing.md) and [`vitest.config.ts`](vitest.config.ts).
 - **Inclusive Design:** Create and organise your CV with keyboard controls, clear labels and managed focus. The web editor and preview target WCAG 2.2 AA; see the [accessibility reference](docs/reference/accessibility.md) for current support and limitations.

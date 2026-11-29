@@ -5,6 +5,8 @@ description: Component colocation, immutability and state flow in Resume Constru
 
 Resume Constructor uses React, TypeScript, SCSS, Vite, Vitest and Bun. Its architecture separates presentation, form state, document rendering and accessibility infrastructure. The [product reference](https://github.com/fiftythanks/resume-constructor/blob/main/docs/reference/product.md) describes the CV structure and guidance sources.
 
+Vite uses Babel to run the [React Compiler](https://react.dev/learn/react-compiler/introduction) pass on client code, not for general TypeScript or JSX transpilation. The compiler can skip individual components without preventing the app from building. The React Hooks ESLint preset reports compiler diagnostics but does not enable compilation.
+
 ```mermaid
 flowchart TD
     App["src/App/App.tsx<br/>(Master Orchestrator)"]
