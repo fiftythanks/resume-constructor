@@ -96,12 +96,14 @@
     }
 
     &-DeleteBtn {
+      position: absolute;
+      top: -3px;
+      right: -3px;
       flex-shrink: 0;
 
-      @media not (any-pointer: coarse) {
-        position: absolute;
-        top: -3px;
-        right: -3px;
+      @media (any-pointer: coarse) {
+        position: relative;
+        inset: auto;
       }
     }
 
