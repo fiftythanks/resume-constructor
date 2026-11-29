@@ -118,6 +118,7 @@ export default function NavbarItem({
         >
           <img
             alt="Delete"
+            className="NavbarItem-DeleteIcon"
             draggable={false}
             height="12px"
             src={deleteBtnIconSrc}
