@@ -44,13 +44,15 @@ export default function Button({
   className,
   elements,
   modifiers,
-  type = 'button',
+  type,
   ...rest
 }: ReadonlyButtonProps) {
   const btnClassName = clsx('Button', className, elements, modifiers);
+  // A destructured default makes React Compiler 1.0.0 skip this with Babel 8.
+  const buttonType = type === undefined ? 'button' : type;
 
   return (
-    <button className={btnClassName} type={type} {...rest}>
+    <button className={btnClassName} type={buttonType} {...rest}>
       {children}
     </button>
   );
