@@ -49,7 +49,7 @@ export default function useSectionSwipe(
         }
         swipingRight = true;
       }
-      item?.style.setProperty('--section-swipe-x', `${Math.max(0, dx)}px`);
+      item?.style.setProperty('--section-swipe-px', String(Math.max(0, dx)));
     }
 
     function onRelease(e: PointerEvent) {
@@ -66,7 +66,7 @@ export default function useSectionSwipe(
     }
 
     controller.signal.addEventListener('abort', () => {
-      item?.style.removeProperty('--section-swipe-x');
+      item?.style.removeProperty('--section-swipe-px');
     });
     down.currentTarget.addEventListener(
       'contextmenu',

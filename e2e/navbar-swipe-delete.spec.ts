@@ -86,35 +86,53 @@ test('only a deliberate right swipe in edit mode deletes its section', async ({
     await expect.poll(ids).toEqual(original);
   }
   const badge = nav.getByRole('button', { name: 'Delete Education' });
-  const centres = () =>
+  const appearance = () =>
     Promise.all(
       [education, badge].map((control) =>
         control.evaluate((el) => {
           const box = el.getBoundingClientRect();
           const x = box.left + box.width / 2;
           const y = box.top + box.height / 2;
-          return document.elementFromPoint(x, y)?.closest('button') === el
-            ? Math.round(x)
-            : null;
+          let opacity = 1;
+          for (let node: Element | null = el; node; node = node.parentElement) {
+            opacity *= Number(getComputedStyle(node).opacity);
+          }
+          return {
+            x:
+              document.elementFromPoint(x, y)?.closest('button') === el
+                ? Math.round(x)
+                : null,
+            opacity,
+          };
         }),
       ),
     );
-  const resting = await centres();
-  const expectOffset = (dx: number) =>
-    expect.poll(centres).toEqual(resting.map((x) => Number(x) + dx));
+  const resting = await appearance();
+  const expectSwipe = (dx: number, opacity: number) =>
+    expect.poll(appearance).toEqual(
+      resting.map(({ x }) => ({
+        x: Number(x) + dx,
+        opacity: expect.closeTo(opacity, 2),
+      })),
+    );
 
-  expect(resting).not.toContain(null);
+  expect(resting.map(({ x }) => x)).not.toContain(null);
   const retreat = await touchTab(cdp, education);
   await retreat.move(80);
-  await expectOffset(80);
+  await expectSwipe(80, 0.425);
+  await retreat.move(128);
+  await expectSwipe(128, 0.08);
+  await retreat.move(160);
+  await expectSwipe(160, 0.08);
   await retreat.move(16);
-  await expectOffset(16);
+  await expectSwipe(16, 0.885);
   await retreat.release();
-  await expectOffset(0);
+  await expectSwipe(0, 1);
   const cancelled = await touchTab(cdp, education);
   await cancelled.move(80);
+  await expectSwipe(80, 0.425);
   await cancelled.release(true);
-  await expectOffset(0);
+  await expectSwipe(0, 1);
   const protectedTab = await touchTab(cdp, personal);
   await protectedTab.move(80);
   await protectedTab.release();
