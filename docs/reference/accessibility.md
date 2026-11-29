@@ -6,7 +6,7 @@ On touch displays, touch targets must be at least 44 × 44 CSS px, regardless of
 
 Preserve keyboard operability, meaningful labels and informative announcements while maintaining focus containment and restoration. Choose live-region urgency for the interaction rather than making every announcement polite. Existing `tabbable` and drag-and-drop integration provide implementation context, not mandatory snippets. Bullet drag feedback must not announce a move over the starting position at pickup, but must announce a return there after moving away, even if the list rerenders during the drag. See `src/components/BulletPoints/bulletPointsDnd.ts`.
 
-In section edit mode, a removable tab and its Delete button follow a right swipe, fading together as they move away from the navbar. Pulling back restores their opacity. Releasing at least 64 CSS px to the right performs the same action as Delete; releasing below that distance or cancelling returns the tab to its place at full opacity. Vertical drags reorder tabs. Personal Details cannot be removed.
+In section edit mode, a removable tab and its Delete button follow a right swipe and become fully transparent after travelling two tab widths. Pulling back restores their opacity. Releasing at least 64 CSS px to the right performs the same action as Delete; releasing below that distance or cancelling returns the tab to its place at full opacity. Vertical drags reorder tabs. Personal Details cannot be removed.
 
 Export accessibility requires semantic structure and meaningful reading order, including the associations between headings, lists and their content. Selectable text, link annotations, metadata and PDF/A alone do not establish it. Web audits do not verify the exported document.
 
